@@ -1,10 +1,10 @@
 package com.vgo.flashcards.card.review;
 
 import com.vgo.flashcards.card.Card;
-import com.vgo.flashcards.openrouter.JevDecisionRequest;
-import com.vgo.flashcards.openrouter.JevQuestion;
-import com.vgo.flashcards.openrouter.OpenRouterProperties;
-import com.vgo.flashcards.openrouter.JevState;
+import com.vgo.flashcards.openrouter.jev.JevDecisionRequest;
+import com.vgo.flashcards.openrouter.jev.JevQuestion;
+import com.vgo.flashcards.openrouter.jev.JevProperties;
+import com.vgo.flashcards.openrouter.jev.JevState;
 import org.springframework.stereotype.Component;
 
 import java.util.HashMap;
@@ -18,13 +18,13 @@ public class JevDecisionReviewRequestFactory {
 	private final String instructions;
 	private final List<String> criteria;
 
-	public JevDecisionReviewRequestFactory(OpenRouterProperties properties) {
+	public JevDecisionReviewRequestFactory(JevProperties properties) {
 		this.model = properties.model();
 		this.instructions = properties.instructions();
 		this.criteria = properties.criteria();
 	}
 
-	public JevDecisionRequest create(Card card, String userAnswer) {
+	public JevDecisionRequest createRequest(Card card, String userAnswer) {
 		return new JevDecisionRequest(model, buildState(card, userAnswer), buildQuestions());
 	}
 

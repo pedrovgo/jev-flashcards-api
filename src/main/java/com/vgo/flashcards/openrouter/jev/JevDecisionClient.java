@@ -1,4 +1,4 @@
-package com.vgo.flashcards.openrouter;
+package com.vgo.flashcards.openrouter.jev;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;

@@ -3,6 +3,7 @@ package com.vgo.flashcards.card.dto;
 import lombok.Builder;
 import lombok.Data;
 import lombok.Getter;
+import lombok.With;
 
 @Data
 @Getter
@@ -12,4 +13,6 @@ public class CardResponse {
     private String question;
     private String answer;
     private Double score;
+    @With
+    private String suggestion;
 }

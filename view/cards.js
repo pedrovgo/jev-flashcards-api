@@ -44,6 +44,7 @@ const REVIEW_MODAL_VALUES = {
                 </header>
                 <h3>Score: ${review.score}</h3><br>
                 <h5>Answer:<br><br> ${review.answer}</h5>
+                ${review.suggestion != null ? `<br><br><h5>Suggestion:<br><br> ${review.suggestion}</h5>` : ''}
             </article>
         </dialog>`;
         const modal = document.getElementById('alert-dialog');
