@@ -1,4 +1,4 @@
-package com.vgo.flashcards.openrouter;
+package com.vgo.flashcards.openrouter.jev;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 

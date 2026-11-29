@@ -1,9 +1,9 @@
 package com.vgo.flashcards.card.review;
 
 import com.vgo.flashcards.card.Card;
-import com.vgo.flashcards.openrouter.JevDecisionClient;
-import com.vgo.flashcards.openrouter.JevDecisionRequest;
-import com.vgo.flashcards.openrouter.JevDecisionResponse;
+import com.vgo.flashcards.openrouter.jev.JevDecisionClient;
+import com.vgo.flashcards.openrouter.jev.JevDecisionRequest;
+import com.vgo.flashcards.openrouter.jev.JevDecisionResponse;
 import io.github.openspacedrepetition.CardAndReviewLog;
 import io.github.openspacedrepetition.Rating;
 import io.github.openspacedrepetition.Scheduler;
@@ -38,7 +38,7 @@ public class ReviewService {
     }
 
     private Pair<Rating, Double> classifyReview(Card card, String userAnswer) {
-        JevDecisionRequest request = this.jevDecisionReviewRequestFactory.create(card, userAnswer);
+        JevDecisionRequest request = this.jevDecisionReviewRequestFactory.createRequest(card, userAnswer);
         JevDecisionResponse response = jevDecisionClient.classify(request);
         JevDecisionResponse.JevAnswer assessment = response.answers().get("assessment");
 
@@ -57,5 +57,9 @@ public class ReviewService {
             return Rating.HARD;
         }
         return Rating.AGAIN;
+    }
+
+    public boolean isEasy(Double score) {
+        return mapScoreToRating(score).equals(Rating.EASY);
     }
 }
