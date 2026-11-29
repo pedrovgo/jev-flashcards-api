@@ -39,6 +39,7 @@ public class CardService {
 
     private Card resetAndSaveCard(Card card) {
         card.setFsrsId(null);
+        card.setScore(null);
         card.updateFromFsrsCard(card.toFsrsCard());
         cardRepository.save(card);
         return card;
