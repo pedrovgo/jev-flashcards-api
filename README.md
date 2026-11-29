@@ -1,6 +1,6 @@
 # Flashcards API
 
-A REST API for creating decks and flashcards, and reviewing answers with spaced repetition (FSRS). During a review, the model configured in OpenRouter compares the user's answer with the saved answer by meaning, considering key concepts and factual correctness rather than exact wording. Paraphrases and omissions that do not change the meaning should not be penalized. The resulting score determines the rating used by FSRS.
+A REST API for creating decks and flashcards, and reviewing answers with spaced repetition (FSRS). During a review, the model configured in OpenRouter compares the user's answer with the saved answer by meaning, considering key concepts and factual correctness rather than exact wording. The rubric gives full credit when all essential concepts are reasonably covered, regardless of sentence order, and does not penalize paraphrases or omissions that do not change the meaning. The resulting score determines the rating used by FSRS.
 
 ## Technologies
 

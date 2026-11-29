@@ -35,4 +35,4 @@ openrouter:
     - "25: Resposta apresenta algum conhecimento, mas contém erros conceituais importantes e/ou está muito incompleta."
     - "50: Resposta razoavelmente correta, mas um pouco incompleta ou com poucas imprecisões."
     - "75: Resposta correta, mas apresenta pequenas omissões que podem afetar a compreensão."
-    - "100: Resposta equivalente à resposta correta com todos os conceitos essenciais cobertos."
+    - "100: Resposta equivalente à resposta correta com todos os conceitos essenciais razoavelmente cobertos, independentemente da ordem das frases."
