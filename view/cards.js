@@ -1,6 +1,36 @@
 const CARDS_MODAL_VALUES = {
     title: 'Add Card',
     submitButtonText: 'Submit',
+    additionalActions: [
+        {
+            label: 'Suggest Answer',
+            name: 'suggestion',
+            action: async (form) => {
+                if (!form.checkValidity()) {
+                    alert('Please fill out all required fields before suggesting an answer.');
+                    return;
+                }
+                const formData = new FormData(form);
+                const cardRequest = {
+                    question: formData.get('question'),
+                    answer: formData.get('answer'),
+                };
+                const response = await fetch(`${API_URL}/cards/suggest`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(cardRequest),
+                });
+                if (!response.ok) {
+                    throw new Error(`Request failed: ${response.status} ${response.statusText}`);
+                }
+                const data = await response.json();
+                const suggestionField = form.querySelector('[name="suggestion"]');
+                if (suggestionField) {
+                    suggestionField.value = data.suggestion || '';
+                }
+            },
+        },
+    ],
     fields: [
         {
             label: 'Deck ID',
@@ -21,6 +51,12 @@ const CARDS_MODAL_VALUES = {
             type: 'textarea',
             required: true,
         },
+        {
+            label: 'IA Answer Suggestion',
+            name: 'suggestion',
+            type: 'textarea',
+            disabled: true,
+        }
     ],
 };
 

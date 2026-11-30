@@ -4,7 +4,7 @@ import com.vgo.flashcards.card.dto.CardRequest;
 import com.vgo.flashcards.card.dto.CardResponse;
 import com.vgo.flashcards.card.review.ReviewService;
 import com.vgo.flashcards.card.review.dto.ReviewRequest;
-import com.vgo.flashcards.card.suggestion.DeepSeekChatSuggestionRequestFactory;
+import com.vgo.flashcards.card.chat.DeepSeekChatSuggestionRequestFactory;
 import com.vgo.flashcards.deck.Deck;
 import com.vgo.flashcards.openrouter.deepseek.DeepSeekChatClient;
 import com.vgo.flashcards.openrouter.deepseek.DeepSeekChatResponse;
@@ -46,6 +46,11 @@ public class CardService {
         return resetAndSaveCard(card).toResponse();
     }
 
+    public CardResponse suggestAnswer(CardRequest cardRequest) {
+        final String suggestedAnswer = generateAnswerSuggestion(cardRequest);
+        return CardResponse.builder().suggestion(suggestedAnswer).build();
+    }
+
     private Card resetAndSaveCard(Card card) {
         card.setFsrsId(null);
         card.setScore(null);
@@ -62,16 +67,25 @@ public class CardService {
         CardResponse response = reviewedCard.toResponse();
 
         if (!reviewService.isEasy(reviewedCard.getScore())) {
-            response = response.withSuggestion(generateSuggestion(reviewRequest, reviewedCard));
+            response = response.withSuggestion(generateAnswerReview(reviewRequest, reviewedCard));
         }
 
         return response;
     }
 
-    private String generateSuggestion(ReviewRequest reviewRequest, Card card) {
+    private String generateAnswerReview(ReviewRequest reviewRequest, Card card) {
         final DeepSeekChatResponse response = deepSeekChatClient.chat(
-                deepSeekChatSuggestionRequestFactory.createRequest(
+                deepSeekChatSuggestionRequestFactory.createReviewAnswerRequest(
                         card.getQuestion(), card.getAnswer(), reviewRequest.getAnswer(), card.getScore()
+                )
+        );
+        return response.choices().getFirst().message().content();
+    }
+
+    private String generateAnswerSuggestion(CardRequest cardRequest) {
+        final DeepSeekChatResponse response = deepSeekChatClient.chat(
+                deepSeekChatSuggestionRequestFactory.createDefineAnswerRequest(
+                        cardRequest.getQuestion(), cardRequest.getAnswer()
                 )
         );
         return response.choices().getFirst().message().content();
