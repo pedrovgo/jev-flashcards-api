@@ -24,6 +24,11 @@ public class CardController {
         return cardService.createCard(request);
     }
 
+    @PostMapping(path = "/suggest")
+    public CardResponse suggestAnswer(@RequestBody CardRequest request) {
+        return cardService.suggestAnswer(request);
+    }
+
     @PostMapping(path = "/{id}/review")
     public CardResponse reviewFlashcard(@PathVariable Long id, @RequestBody ReviewRequest request) {
         request.setCardId(id);

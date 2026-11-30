@@ -51,14 +51,33 @@ const openModal = (modal, modalValues, sectionName, tableFields, sectionActions)
     }
     html.classList.add(isOpenClass, openingClass);
 
-    modal.querySelector('header p strong').textContent = modalValues.title;
-
-    let submitButton = modal.querySelector('footer .primary');
-    if (submitButton) {
-        submitButton.textContent = modalValues.submitButtonText;
+    const title = modal.querySelector('header p strong');
+    if (title && modalValues.title != null) {
+        title.textContent = modalValues.title;
     }
 
+    const footer = modal.querySelector('footer');
     const form = modal.querySelector('form');
+    if (footer) {
+        const submitButton = footer.querySelector('.primary');
+        const cancelButton = footer.querySelector('.secondary');
+
+        if (submitButton) {
+            submitButton.textContent = modalValues.submitButtonText;
+        }
+
+        modalValues.additionalActions?.forEach(action => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.setAttribute('aria-label', action.label);
+            button.setAttribute('name', action.name);
+            button.className = 'secondary';
+            button.textContent = action.label;
+            button.addEventListener('click', () => action.action(form));
+            footer.insertBefore(button, cancelButton);
+        });
+    }
+
     if (form) {
         form.innerHTML = '';
 

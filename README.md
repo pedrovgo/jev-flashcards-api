@@ -1,6 +1,6 @@
 # Flashcards API
 
-A REST API for creating decks and flashcards, and reviewing answers with spaced repetition (FSRS). During a review, the model configured in OpenRouter compares the user's answer with the saved answer by meaning, considering key concepts and factual correctness rather than exact wording. The rubric gives full credit when all essential concepts are reasonably covered, regardless of sentence order, and does not penalize paraphrases or omissions that do not change the meaning. The resulting score determines the rating used by FSRS. For scores below 90, a DeepSeek model generates a suggestion about what the user could add to improve their answer.
+A REST API for creating decks and flashcards, and reviewing answers with spaced repetition (FSRS). During a review, the model configured in OpenRouter compares the user's answer with the saved answer by meaning, considering key concepts and factual correctness rather than exact wording. The rubric gives full credit when all essential concepts are reasonably covered, regardless of sentence order, and does not penalize paraphrases or omissions that do not change the meaning. The resulting score determines the rating used by FSRS. DeepSeek can also suggest improvements to a draft answer and provides review feedback when the score is below 90.
 
 ## Technologies
 
@@ -14,7 +14,7 @@ A REST API for creating decks and flashcards, and reviewing answers with spaced 
 
 - JDK 21
 - Docker and Docker Compose
-- An OpenRouter API key to review cards
+- An OpenRouter API key to review cards and generate answer suggestions
 
 ## Configuration
 
@@ -31,7 +31,7 @@ OPENROUTER_API_KEY=your-openrouter-api-key
 
 `POSTGRES_HOST` and `POSTGRES_PORT` are used by the application; their default values are `localhost` and `5432`. `OPENROUTER_API_KEY` can be left empty to start the application and use endpoints that do not perform reviews. Reviews fail if a valid key is not configured.
 
-The Jev evaluation model and DeepSeek suggestion model and prompts are configured under `openrouter.jev` and `openrouter.deepseek` in `src/main/resources/application.yaml`. DeepSeek suggestions are requested only for review scores below 90.
+The Jev evaluation model and DeepSeek model and prompts are configured under `openrouter.jev` and `openrouter.deepseek` in `src/main/resources/application.yaml`. DeepSeek is used to suggest improvements to draft answers and to provide feedback on review scores below 90.
 
 ## Run
 
@@ -49,7 +49,7 @@ Start the API in another terminal:
 
 The application is available at `http://localhost:8080`. Flyway applies database migrations automatically at startup.
 
-To use the web interface, start the API and open `view/index.html` in a browser. Use **Add Deck** to open the deck-creation modal. Each deck row has **Add Card**, **Review**, and **Delete** controls. **Add Card** opens a form for the selected deck; **Review** loads its next card and opens a form for the answer. After submission, a result dialog displays the score and saved answer, and includes a DeepSeek suggestion when the score is below 90. Closing the result dialog loads the next card in that deck.
+To use the web interface, start the API and open `view/index.html` in a browser. Use **Add Deck** to open the deck-creation modal. Each deck row has **Add Card**, **Review**, and **Delete** controls. **Add Card** opens a form for the selected deck; **Suggest Answer** evaluates the draft answer and shows a DeepSeek suggestion in the form. **Review** loads the next card and opens a form for the answer. After submission, a result dialog displays the score and saved answer, and includes DeepSeek feedback when the score is below 90. Closing the result dialog loads the next card in that deck.
 
 To run the tests:
 
@@ -69,6 +69,7 @@ All endpoints accept and return JSON.
 | `DELETE` | `/api/v1/decks/{deckId}` | Soft-deletes a deck |
 | `GET` | `/api/v1/cards/next?deckId={deckId}` | Gets the next non-deleted card in a deck, ordered by due date |
 | `POST` | `/api/v1/cards` | Creates a card in a deck |
+| `POST` | `/api/v1/cards/suggest` | Gets DeepSeek feedback on a draft answer |
 | `POST` | `/api/v1/cards/{id}/review` | Reviews a card's answer |
 | `DELETE` | `/api/v1/cards/{id}` | Soft-deletes a card |
 
@@ -113,6 +114,19 @@ curl -X POST http://localhost:8080/api/v1/cards \
 
 ```bash
 curl 'http://localhost:8080/api/v1/cards/next?deckId=1'
+```
+
+### Get feedback on a draft answer
+
+Send the question and draft answer to receive a suggested improvement in the response's `suggestion` field.
+
+```bash
+curl -X POST http://localhost:8080/api/v1/cards/suggest \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "question": "What is the basic unit of life?",
+    "answer": "The smallest unit that can perform life processes."
+  }'
 ```
 
 ### Review a card
