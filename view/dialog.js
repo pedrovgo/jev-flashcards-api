@@ -15,19 +15,21 @@ document.getElementById("modal-container").innerHTML = `
         <form oninput="handleDialogFormInput(event)">
 
         </form>
-        <footer>
-            <button
-                    role="button"
-                    class="secondary"
-                    data-target="modal-dialog"
-                    onclick="toggleModal(event)"
-            >
-                Cancel</button
-            ><button autofocus class="primary" data-target="modal-dialog" onclick="submitForm(event)" disabled>
-        </button>
-        </footer>
+        <footer></footer>
     </article>
 </dialog>`;
+
+const footerInnerHTML = `
+<button
+        role="button"
+        class="secondary"
+        data-target="modal-dialog"
+        onclick="toggleModal(event)"
+>
+    Cancel</button
+><button autofocus class="primary" data-target="modal-dialog" onclick="submitForm(event)" disabled>
+</button>
+`;
 
 const isOpenClass = "modal-is-open";
 const openingClass = "modal-is-opening";
@@ -59,6 +61,8 @@ const openModal = (modal, modalValues, sectionName, tableFields, sectionActions)
     const footer = modal.querySelector('footer');
     const form = modal.querySelector('form');
     if (footer) {
+        footer.innerHTML = footerInnerHTML;
+        querySelector
         const submitButton = footer.querySelector('.primary');
         const cancelButton = footer.querySelector('.secondary');
 
