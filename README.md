@@ -49,7 +49,7 @@ Start the API in another terminal:
 
 The application is available at `http://localhost:8080`. Flyway applies database migrations automatically at startup.
 
-To use the web interface, start the API and open `view/index.html` in a browser. Use **Add Deck** to open the deck-creation modal. Each deck row has **Add Card**, **Review**, and **Delete** controls. **Add Card** opens a form for the selected deck; **Suggest Answer** evaluates the draft answer and shows a DeepSeek suggestion in the form. **Review** loads the next card and opens a form for the answer. After submission, a result dialog displays the score and saved answer, and includes DeepSeek feedback when the score is below 90. Closing the result dialog loads the next card in that deck.
+To use the web interface, start the API and open `view/index.html` in a browser. Use **Add Deck** to open the deck-creation modal. Each deck row has **Add Card**, **Review**, and **Delete** controls. **Add Card** opens a form for the selected deck. After entering a question and draft answer, click **Suggest Answer** to request DeepSeek feedback; it appears in a read-only suggestion field. **Review** loads the next card and opens a form for the answer. After submission, a result dialog displays the score and saved answer, and includes DeepSeek feedback when the score is below 90. Closing the result dialog loads the next card in that deck.
 
 To run the tests:
 
