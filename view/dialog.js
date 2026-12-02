@@ -62,7 +62,6 @@ const openModal = (modal, modalValues, sectionName, tableFields, sectionActions)
     const form = modal.querySelector('form');
     if (footer) {
         footer.innerHTML = footerInnerHTML;
-        querySelector
         const submitButton = footer.querySelector('.primary');
         const cancelButton = footer.querySelector('.secondary');
 
