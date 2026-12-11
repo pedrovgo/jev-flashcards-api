@@ -2,7 +2,7 @@ package com.vgo.flashcards.card;
 
 import com.vgo.flashcards.card.dto.CardRequest;
 import com.vgo.flashcards.card.dto.CardResponse;
-import com.vgo.flashcards.card.review.dto.ReviewRequest;
+import com.vgo.flashcards.review.dto.ReviewRequest;
 import org.springframework.web.bind.annotation.*;
 
 @RestController

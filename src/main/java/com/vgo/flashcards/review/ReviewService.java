@@ -1,4 +1,4 @@
-package com.vgo.flashcards.card.review;
+package com.vgo.flashcards.review;
 
 import com.vgo.flashcards.card.Card;
 import com.vgo.flashcards.openrouter.jev.JevDecisionClient;
@@ -13,15 +13,18 @@ import org.springframework.stereotype.Service;
 @Service
 public class ReviewService {
 
+    private final ReviewRepository reviewRepository;
     private final JevDecisionClient jevDecisionClient;
     private final JevDecisionReviewRequestFactory jevDecisionReviewRequestFactory;
     private final Scheduler scheduler;
 
     public ReviewService(
+            ReviewRepository reviewRepository,
             JevDecisionClient jevDecisionClient,
             JevDecisionReviewRequestFactory jevDecisionReviewRequestFactory,
             Scheduler scheduler
     ) {
+        this.reviewRepository = reviewRepository;
         this.jevDecisionClient = jevDecisionClient;
         this.jevDecisionReviewRequestFactory = jevDecisionReviewRequestFactory;
         this.scheduler = scheduler;
@@ -34,7 +37,10 @@ public class ReviewService {
 
         card.setScore(ratingScorePair.getSecond());
 
-        return card.updateFromFsrsCard(cardReview.card());
+        final Card updatedCard = card.updateFromFsrsCard(cardReview.card());
+        final Review review = new Review().updateFromCard(updatedCard);
+        reviewRepository.save(review);
+        return updatedCard;
     }
 
     private Pair<Rating, Double> classifyReview(Card card, String userAnswer) {

@@ -1,4 +1,4 @@
-package com.vgo.flashcards.card.review;
+package com.vgo.flashcards.review;
 
 import com.vgo.flashcards.card.Card;
 import com.vgo.flashcards.openrouter.jev.JevDecisionRequest;

@@ -1,4 +1,4 @@
-package com.vgo.flashcards.card.review.dto;
+package com.vgo.flashcards.review.dto;
 
 import lombok.Data;
 import lombok.Getter;

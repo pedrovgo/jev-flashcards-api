@@ -2,8 +2,8 @@ package com.vgo.flashcards.card;
 
 import com.vgo.flashcards.card.dto.CardRequest;
 import com.vgo.flashcards.card.dto.CardResponse;
-import com.vgo.flashcards.card.review.ReviewService;
-import com.vgo.flashcards.card.review.dto.ReviewRequest;
+import com.vgo.flashcards.review.ReviewService;
+import com.vgo.flashcards.review.dto.ReviewRequest;
 import com.vgo.flashcards.card.chat.DeepSeekChatSuggestionRequestFactory;
 import com.vgo.flashcards.deck.Deck;
 import com.vgo.flashcards.openrouter.deepseek.DeepSeekChatClient;
@@ -59,6 +59,7 @@ public class CardService {
         return card;
     }
 
+    @Transactional
     public CardResponse reviewFlashcard(ReviewRequest reviewRequest) {
         Card card = cardRepository.findById(reviewRequest.getCardId()).orElseThrow();
         Card reviewedCard = reviewService.reviewFlashcard(card, reviewRequest.getAnswer());
