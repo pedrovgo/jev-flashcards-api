@@ -38,7 +38,7 @@ public class ReviewService {
         card.setScore(ratingScorePair.getSecond());
 
         final Card updatedCard = card.updateFromFsrsCard(cardReview.card());
-        final Review review = new Review().updateFromCard(updatedCard);
+        final Review review = new Review().updateFromCard(updatedCard).withAnswer(userAnswer);
         reviewRepository.save(review);
         return updatedCard;
     }

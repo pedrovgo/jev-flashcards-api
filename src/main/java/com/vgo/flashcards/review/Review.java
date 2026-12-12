@@ -3,12 +3,17 @@ package com.vgo.flashcards.review;
 import com.vgo.flashcards.card.Card;
 import com.vgo.flashcards.card.CardState;
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.With;
 
 import java.time.Instant;
 
 @Entity
 @Data
+@AllArgsConstructor
+@NoArgsConstructor
 public class Review {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -19,6 +24,10 @@ public class Review {
     private Card card;
 
     private Instant reviewedAt;
+
+    @With
+    @Column(nullable = false, length = 4096)
+    private String answer;
 
     private Double score;
 
