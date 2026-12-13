@@ -6,6 +6,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 public record DeepSeekProperties(
         String model,
         String reviewInstructions,
-        String defineInstructions
+        String defineInstructions,
+        String analysisInstructions
 ) {
 }

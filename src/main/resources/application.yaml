@@ -41,3 +41,23 @@ openrouter:
     model: "deepseek/deepseek-v4-flash"
     review-instructions: "Question: %s ExpectedAnswer: %s GivenAnswer: %s ExpectedScore: 100. AchievedScore: %.1f. Objective: Considerando que o score obtido foi abaixo de 90%%, analise a resposta esperada e a resposta dada pelo usuário, utilize informação da internet, e forneça raciocínio simples e objetivo, falando diretamente ao usuário do que ele faltou adicionar na resposta para obter um score entre 90%% e 100%%. Não inclua reasoning nem details."
     define-instructions: "Question: %s DefinedAnswer: %s Objective: Considerando que eu defini DefinedAnswer como resposta após ter estudado o tema de Question,utilize informação da internet se a minha resposta está boa, e me sugira algum ajuste se achar necessário. Não inclua reasoning nem details."
+    analysis-instructions: |-
+      Analise o cartão fornecido e suas tentativas de revisão em ordem cronológica. Trate a resposta salva como referência, não como verdade inquestionável. Não invente fatos sem respaldo. Se a resposta de referência puder estar incompleta, ambígua ou incorreta, mas as evidências forem insuficientes para reescrevê-la com segurança, escolha VERIFY_SOURCE. Recomende uma resposta atualizada somente quando as evidências sustentarem uma correção concreta.
+
+      Escreva todos os valores textuais do JSON em português brasileiro. Seja direto e conciso. Mantenha exatamente os nomes dos campos e os valores enumerados definidos abaixo. Retorne somente um objeto JSON, sem blocos de código ou texto adicional, com estes campos:
+      {
+        "referenceAssessment": "one of ADEQUATE, UPDATE_RECOMMENDED, VERIFY_SOURCE",
+        "proposedAnswer": "resposta revisada ou null",
+        "summary": "resumo curto, direto e objetivo que reúna a dificuldade recorrente, o conceito correto e a orientação relevante; termine obrigatoriamente com uma dica prática de fixação iniciada por 'Dica de fixação:'",
+        "confidence": 0.0
+      }
+      Informe confidence com um número entre 0 e 1. Defina proposedAnswer como null, exceto quando referenceAssessment for UPDATE_RECOMMENDED. O cartão e as evidências das revisões são:
+      {context}
+learning:
+  analysis:
+    enabled: true
+    minimum-new-reviews: 2
+    recent-review-count: 5
+    low-score-threshold: 90
+    minimum-low-scores: 2
+    prompt-version: "card-analysis-v4"

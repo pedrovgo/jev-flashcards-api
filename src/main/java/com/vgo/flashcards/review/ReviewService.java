@@ -41,7 +41,8 @@ public class ReviewService {
 
     public CardResponse reviewFlashcard(Long cardId, String userAnswer) {
         final Card card = cardRepository.findById(cardId).orElseThrow();
-        final Card reviewedCard = applyReview(card, userAnswer);
+        final ReviewOutcome reviewOutcome = applyReview(card, userAnswer);
+        final Card reviewedCard = reviewOutcome.card();
         final String suggestion = isEasy(reviewedCard.getScore()) ? null
                 : answerSuggestionService.suggestReviewAnswer(
                         reviewedCard.getQuestion(),
@@ -50,20 +51,20 @@ public class ReviewService {
                         reviewedCard.getScore()
                 );
 
-        reviewHistoryService.recordReview(reviewedCard, userAnswer, suggestion);
+        reviewHistoryService.recordReview(reviewedCard, userAnswer, reviewOutcome.rating(), suggestion);
 
         final CardResponse response = reviewedCard.toResponse();
         return suggestion == null ? response : response.withSuggestion(suggestion);
     }
 
-    private Card applyReview(Card card, String userAnswer) {
+    private ReviewOutcome applyReview(Card card, String userAnswer) {
         final io.github.openspacedrepetition.Card fsrsCard = card.toFsrsCard();
         final Pair<Rating,Double> ratingScorePair = this.classifyReview(card, userAnswer);
         final CardAndReviewLog cardReview = scheduler.reviewCard(fsrsCard, ratingScorePair.getFirst());
 
         card.setScore(ratingScorePair.getSecond());
 
-        return card.updateFromFsrsCard(cardReview.card());
+        return new ReviewOutcome(card.updateFromFsrsCard(cardReview.card()), ratingScorePair.getFirst());
     }
 
     private Pair<Rating, Double> classifyReview(Card card, String userAnswer) {
@@ -90,5 +91,8 @@ public class ReviewService {
 
     private boolean isEasy(Double score) {
         return mapScoreToRating(score).equals(Rating.EASY);
+    }
+
+    private record ReviewOutcome(Card card, Rating rating) {
     }
 }

@@ -12,6 +12,8 @@ public interface CardRepository extends JpaRepository<Card, Long> {
 
     Card findFirstByDeckIdAndDeletedFalseOrderByDueAsc(Long deckId);
 
+    List<Card> findAllByDeletedFalse();
+
     List<Card> findAllByDeckIdAndDeletedFalse(Long deckId);
 
     @Modifying

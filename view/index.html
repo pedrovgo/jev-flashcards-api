@@ -20,6 +20,7 @@
             <ul>
                 <li><a href="#" onclick="populateTable(SECTIONS.DECKS, DECK_TABLE_FIELDS, DECK_TABLE_ACTIONS)" class="contrast">Decks</a></li>
                 <li><a href="#" class="contrast">Groups</a></li>
+                <li><a href="#" onclick="loadStudyInsights()" class="contrast">Study Insights</a></li>
             </ul>
         </nav>
         <br>
@@ -41,6 +42,17 @@
             <h3>Groups</h3>
         </section>
 
+        <section id="insights-section" style="display:none">
+            <h3>Study Insights</h3>
+            <p>Review recurring mistakes and approve or reject suggested changes to card answers.</p>
+            <div class="grid">
+                <button type="button" onclick="runStudyAnalysis()">Run analysis now</button>
+                <button type="button" class="secondary" onclick="loadStudyInsights()">Refresh</button>
+            </div>
+            <p id="insights-status" role="status" aria-live="polite"></p>
+            <div id="insights-list"></div>
+        </section>
+
         <div id="modal-container"></div>
         <div id="alert-container"></div>
     </main>
@@ -48,5 +60,6 @@
     <script src="dialog.js"></script>
     <script src="decks.js"></script>
     <script src="cards.js"></script>
+    <script src="insights.js"></script>
 </body>
 </html>

@@ -5,6 +5,7 @@ const SECTIONS = {
     CARDS: 'cards-section',
     REVIEW: 'review-section',
     GROUPS: 'groups-section',
+    INSIGHTS: 'insights-section',
 };
 const SECTION_CONFIG = {
     [SECTIONS.DECKS]: { apiPath: 'decks' },
