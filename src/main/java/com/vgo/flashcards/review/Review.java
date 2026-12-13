@@ -29,6 +29,10 @@ public class Review {
     @Column(nullable = false, length = 4096)
     private String answer;
 
+    @With
+    @Column(columnDefinition = "text")
+    private String suggestion;
+
     private Double score;
 
     @Enumerated(EnumType.STRING)
@@ -47,4 +51,5 @@ public class Review {
         this.reviewedAt = card.getLastReview();
         return this;
     }
+
 }

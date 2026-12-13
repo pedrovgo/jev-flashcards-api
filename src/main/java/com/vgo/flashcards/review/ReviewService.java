@@ -1,6 +1,9 @@
 package com.vgo.flashcards.review;
 
 import com.vgo.flashcards.card.Card;
+import com.vgo.flashcards.card.CardRepository;
+import com.vgo.flashcards.card.chat.AnswerSuggestionService;
+import com.vgo.flashcards.card.dto.CardResponse;
 import com.vgo.flashcards.openrouter.jev.JevDecisionClient;
 import com.vgo.flashcards.openrouter.jev.JevDecisionRequest;
 import com.vgo.flashcards.openrouter.jev.JevDecisionResponse;
@@ -13,34 +16,54 @@ import org.springframework.stereotype.Service;
 @Service
 public class ReviewService {
 
-    private final ReviewRepository reviewRepository;
+    private final CardRepository cardRepository;
+    private final ReviewHistoryService reviewHistoryService;
     private final JevDecisionClient jevDecisionClient;
     private final JevDecisionReviewRequestFactory jevDecisionReviewRequestFactory;
     private final Scheduler scheduler;
+    private final AnswerSuggestionService answerSuggestionService;
 
     public ReviewService(
-            ReviewRepository reviewRepository,
+            CardRepository cardRepository,
+            ReviewHistoryService reviewHistoryService,
             JevDecisionClient jevDecisionClient,
             JevDecisionReviewRequestFactory jevDecisionReviewRequestFactory,
-            Scheduler scheduler
+            Scheduler scheduler,
+            AnswerSuggestionService answerSuggestionService
     ) {
-        this.reviewRepository = reviewRepository;
+        this.cardRepository = cardRepository;
+        this.reviewHistoryService = reviewHistoryService;
         this.jevDecisionClient = jevDecisionClient;
         this.jevDecisionReviewRequestFactory = jevDecisionReviewRequestFactory;
         this.scheduler = scheduler;
+        this.answerSuggestionService = answerSuggestionService;
     }
 
-    public Card reviewFlashcard(Card card, String userAnswer) {
+    public CardResponse reviewFlashcard(Long cardId, String userAnswer) {
+        final Card card = cardRepository.findById(cardId).orElseThrow();
+        final Card reviewedCard = applyReview(card, userAnswer);
+        final String suggestion = isEasy(reviewedCard.getScore()) ? null
+                : answerSuggestionService.suggestReviewAnswer(
+                        reviewedCard.getQuestion(),
+                        reviewedCard.getAnswer(),
+                        userAnswer,
+                        reviewedCard.getScore()
+                );
+
+        reviewHistoryService.recordReview(reviewedCard, userAnswer, suggestion);
+
+        final CardResponse response = reviewedCard.toResponse();
+        return suggestion == null ? response : response.withSuggestion(suggestion);
+    }
+
+    private Card applyReview(Card card, String userAnswer) {
         final io.github.openspacedrepetition.Card fsrsCard = card.toFsrsCard();
         final Pair<Rating,Double> ratingScorePair = this.classifyReview(card, userAnswer);
         final CardAndReviewLog cardReview = scheduler.reviewCard(fsrsCard, ratingScorePair.getFirst());
 
         card.setScore(ratingScorePair.getSecond());
 
-        final Card updatedCard = card.updateFromFsrsCard(cardReview.card());
-        final Review review = new Review().updateFromCard(updatedCard).withAnswer(userAnswer);
-        reviewRepository.save(review);
-        return updatedCard;
+        return card.updateFromFsrsCard(cardReview.card());
     }
 
     private Pair<Rating, Double> classifyReview(Card card, String userAnswer) {
@@ -65,7 +88,7 @@ public class ReviewService {
         return Rating.AGAIN;
     }
 
-    public boolean isEasy(Double score) {
+    private boolean isEasy(Double score) {
         return mapScoreToRating(score).equals(Rating.EASY);
     }
 }

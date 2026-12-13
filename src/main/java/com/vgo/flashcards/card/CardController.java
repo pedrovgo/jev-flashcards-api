@@ -2,6 +2,8 @@ package com.vgo.flashcards.card;
 
 import com.vgo.flashcards.card.dto.CardRequest;
 import com.vgo.flashcards.card.dto.CardResponse;
+import com.vgo.flashcards.card.chat.AnswerSuggestionService;
+import com.vgo.flashcards.review.ReviewService;
 import com.vgo.flashcards.review.dto.ReviewRequest;
 import org.springframework.web.bind.annotation.*;
 
@@ -9,9 +11,17 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/v1/cards")
 public class CardController {
     private final CardService cardService;
+    private final ReviewService reviewService;
+    private final AnswerSuggestionService answerSuggestionService;
 
-    public CardController(CardService cardService) {
+    public CardController(
+            CardService cardService,
+            ReviewService reviewService,
+            AnswerSuggestionService answerSuggestionService
+    ) {
         this.cardService = cardService;
+        this.reviewService = reviewService;
+        this.answerSuggestionService = answerSuggestionService;
     }
 
     @GetMapping(path = "/next")
@@ -26,13 +36,16 @@ public class CardController {
 
     @PostMapping(path = "/suggest")
     public CardResponse suggestAnswer(@RequestBody CardRequest request) {
-        return cardService.suggestAnswer(request);
+        final String suggestion = answerSuggestionService.suggestDraftAnswer(
+                request.getQuestion(),
+                request.getAnswer()
+        );
+        return CardResponse.builder().suggestion(suggestion).build();
     }
 
     @PostMapping(path = "/{id}/review")
     public CardResponse reviewFlashcard(@PathVariable Long id, @RequestBody ReviewRequest request) {
-        request.setCardId(id);
-        return cardService.reviewFlashcard(request);
+        return reviewService.reviewFlashcard(id, request.getAnswer());
     }
 
     @DeleteMapping(path = "/{id}")
